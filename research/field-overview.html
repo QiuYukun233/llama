@@ -1,0 +1,464 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>可解释性领域综述</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 布局：单栏长文，左侧窄目录（宽屏），正文 ~38em；一张 residual stream 示意图贯穿全篇的概念 */
+:root{
+  --bg:#f2f5f7; --surface:#ffffff; --ink:#15212b; --muted:#566772; --rule:#d2dbe2;
+  --accent:#0a6b6c; --accent-soft:#dcefee; --warn:#8f5200; --warn-soft:#f7ead3;
+  --display:"Noto Serif SC","Songti SC","SimSun",serif;
+  --body:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e151b; --surface:#162029; --ink:#e2e9ee; --muted:#93a4b0; --rule:#283641;
+    --accent:#55c5c1; --accent-soft:#143436; --warn:#e3a856; --warn-soft:#33270f;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e151b; --surface:#162029; --ink:#e2e9ee; --muted:#93a4b0; --rule:#283641;
+  --accent:#55c5c1; --accent-soft:#143436; --warn:#e3a856; --warn-soft:#33270f;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.8;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 4rem}
+.page{max-width:1040px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:0 3rem}
+@media (min-width:900px){.page{grid-template-columns:190px minmax(0,1fr)}}
+header.top{grid-column:1/-1;padding-block:3rem 2rem;border-bottom:1px solid var(--rule);margin-bottom:2rem}
+.eyebrow{font-family:var(--mono);font-size:.75rem;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+h1{font-family:var(--display);font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.25;margin:.4rem 0 .8rem;text-wrap:balance}
+.lede{max-width:38em;color:var(--muted);font-size:1.05rem;margin:0}
+nav.toc{display:none}
+@media (min-width:900px){
+  nav.toc{display:block;position:sticky;top:calc(env(safe-area-inset-top,0px) + 1.5rem);align-self:start;font-size:.85rem;line-height:1.5}
+  nav.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.55rem}
+}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+nav.toc a{color:var(--muted);text-decoration:none}
+nav.toc a:hover{color:var(--accent)}
+main{min-width:0;display:flex;flex-direction:column;gap:3.5rem}
+section{min-width:0}
+section > *{max-width:38em}
+section > .wide{max-width:none}
+h2{font-family:var(--display);font-size:1.6rem;line-height:1.35;margin:0 0 1rem;text-wrap:balance}
+h3{font-size:1.1rem;margin:2rem 0 .4rem}
+p{margin:0 0 1rem}
+ul{margin:0 0 1rem;padding-left:1.2rem}
+li{margin-bottom:.35rem}
+code,.en{font-family:var(--mono);font-size:.88em}
+.note{background:var(--warn-soft);color:var(--ink);padding:.9rem 1.1rem;border-radius:4px;font-size:.92rem}
+.note strong{color:var(--warn)}
+/* 示意图 */
+.figure{background:var(--surface);border:1px solid var(--rule);border-radius:6px;overflow-x:auto}
+.figure svg{display:block;min-width:700px;width:100%;height:auto}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:.6rem;max-width:38em}
+figure{margin:1.5rem 0}
+.s-ink{fill:var(--ink)} .s-muted{fill:var(--muted)} .s-accent{fill:var(--accent)} .s-warn{fill:var(--warn)}
+.s-box{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.2}
+.s-end{fill:var(--bg);stroke:var(--muted);stroke-width:1.2}
+.s-stream{stroke:var(--ink);stroke-width:7;stroke-linecap:round;fill:none}
+.s-arrow{stroke:var(--accent);stroke-width:1.6;fill:none}
+.s-lead{stroke:var(--warn);stroke-width:1.2;stroke-dasharray:3 3;fill:none}
+svg text{font-family:var(--body);font-size:12.5px}
+svg .mono{font-family:var(--mono);font-size:11.5px}
+/* 时间线 */
+.timeline{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.timeline li{display:grid;grid-template-columns:5.2rem minmax(0,1fr);gap:0 1rem;padding:.9rem 0;border-top:1px solid var(--rule);margin:0}
+.timeline .yr{font-family:var(--mono);font-size:.85rem;color:var(--accent);padding-top:.2rem;font-variant-numeric:tabular-nums}
+.timeline p{margin:0}
+.timeline b{font-weight:600}
+/* 主线 */
+.thread{border-top:2px solid var(--ink);padding-top:1.2rem;margin-top:2.5rem}
+.thread:first-of-type{margin-top:1rem}
+.thread h3{margin:0 0 .2rem;font-family:var(--display);font-size:1.25rem}
+.q{color:var(--accent);font-weight:600;margin-bottom:.8rem}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem 2rem;margin-top:.5rem;font-size:.92rem}
+.pair > div{min-width:0}
+.label{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.pair ul{margin:0;padding-left:1.1rem}
+.label.w{color:var(--warn)}
+/* 表格 */
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:6px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;min-width:560px}
+th,td{text-align:left;padding:.65rem .9rem;border-bottom:1px solid var(--rule);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td:first-child{white-space:nowrap;font-weight:600}
+.refs{font-size:.9rem;columns:2 300px;column-gap:2.5rem;padding-left:1.2rem}
+.refs li{break-inside:avoid;margin-bottom:.5rem}
+footer{grid-column:1/-1;margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--rule);color:var(--muted);font-size:.85rem}
+</style>
+
+<div class="page">
+<header class="top">
+  <div class="eyebrow">Mechanistic Interpretability · 领域导览 · 2026-11</div>
+  <h1>打开语言模型：可解释性研究到底在做什么</h1>
+  <p class="lede">一份给刚入门的研究者的文献综述。讲清这个领域的核心问题、七年来的发展脉络、六条研究主线、仍在争论的事，以及一个算力有限的人可以从哪里切入。</p>
+</header>
+
+<nav class="toc" aria-label="目录">
+  <ol>
+    <li><a href="#what">这个领域在问什么</a></li>
+    <li><a href="#picture">一张图看懂基本对象</a></li>
+    <li><a href="#history">发展脉络</a></li>
+    <li><a href="#threads">六条研究主线</a></li>
+    <li><a href="#debates">仍在争论的事</a></li>
+    <li><a href="#glossary">术语速查</a></li>
+    <li><a href="#entry">你可以从哪里切入</a></li>
+    <li><a href="#refs">参考文献</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="what">
+  <h2>这个领域在问什么</h2>
+  <p>神经网络的参数是训练出来的，不是人写出来的。我们知道它的每一步算术，却不知道这些算术合起来实现了什么算法。可解释性研究想回答的就是：<strong>模型在内部表示了什么，又是怎样用这些表示算出答案的。</strong></p>
+  <p>按「打开黑箱的程度」，大致有三种做法：</p>
+  <ul>
+    <li><strong>行为层面</strong>：只看输入和输出。归因图（saliency）、输入扰动、让模型自己解释都属于这一类。便宜，但无法区分「模型真的这样算」和「看起来像这样算」。</li>
+    <li><strong>表征层面</strong>：看中间激活里编码了什么信息。代表方法是 probing：在激活上训练一个小分类器，看能不能读出词性、句法、真假等属性。</li>
+    <li><strong>机制层面</strong>（mechanistic interpretability）：把网络当作一段待反编译的程序，找出具体的组件、它们之间的连接、以及它们实现的算法，并用因果干预来验证。这是目前最活跃的方向，也是本文的重点。</li>
+  </ul>
+  <p>推动这个领域的动机主要有三个：<strong>安全</strong>（检查模型有没有隐藏的目标、欺骗或后门）、<strong>科学</strong>（理解学习系统如何形成算法）、<strong>工程</strong>（调试、编辑和控制模型行为）。读论文时值得留意作者服务的是哪一个，因为它决定了什么算「成功」。</p>
+</section>
+
+<section id="picture">
+  <h2>一张图看懂基本对象</h2>
+  <p>几乎所有机制可解释性工作，都建立在对 transformer 的同一种看法上：中间有一条贯穿所有层的 <span class="en">residual stream</span>（残差流），每个注意力头和每个 MLP 都从上面读一点信息、再写回一点信息。各种方法的区别，只是在这条流上的不同位置做不同的事。</p>
+  <figure class="wide">
+    <div class="figure">
+      <svg viewBox="0 0 760 300" role="img" aria-label="Transformer 的残差流示意图，以及四类方法各自作用的位置">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0L10 5L0 10z" class="s-accent"/>
+          </marker>
+        </defs>
+        <!-- stream -->
+        <path d="M96 150H664" class="s-stream"/>
+        <rect x="12" y="128" width="84" height="44" rx="4" class="s-end"/>
+        <text x="54" y="147" text-anchor="middle" class="s-ink">token</text>
+        <text x="54" y="163" text-anchor="middle" class="s-ink">embedding</text>
+        <rect x="664" y="128" width="84" height="44" rx="4" class="s-end"/>
+        <text x="706" y="147" text-anchor="middle" class="s-ink">unembed</text>
+        <text x="706" y="163" text-anchor="middle" class="s-ink">→ logits</text>
+        <!-- attention -->
+        <rect x="170" y="34" width="130" height="50" rx="4" class="s-box"/>
+        <text x="235" y="56" text-anchor="middle" class="s-ink">attention heads</text>
+        <text x="235" y="73" text-anchor="middle" class="s-muted">在位置之间搬运信息</text>
+        <path d="M200 144V90" class="s-arrow" marker-end="url(#ah)"/>
+        <path d="M270 86V140" class="s-arrow" marker-end="url(#ah)"/>
+        <text x="194" y="120" text-anchor="end" class="s-accent">读</text>
+        <text x="277" y="120" class="s-accent">写</text>
+        <!-- mlp -->
+        <rect x="360" y="34" width="130" height="50" rx="4" class="s-box"/>
+        <text x="425" y="56" text-anchor="middle" class="s-ink">MLP</text>
+        <text x="425" y="73" text-anchor="middle" class="s-muted">在单个位置上做计算</text>
+        <path d="M390 144V90" class="s-arrow" marker-end="url(#ah)"/>
+        <path d="M460 86V140" class="s-arrow" marker-end="url(#ah)"/>
+        <text x="384" y="120" text-anchor="end" class="s-accent">读</text>
+        <text x="467" y="120" class="s-accent">写</text>
+        <text x="575" y="62" text-anchor="middle" class="s-muted">··· 每层重复一次</text>
+        <text x="380" y="18" text-anchor="middle" class="mono s-muted">residual stream：所有组件共用的一条信息通道</text>
+        <!-- methods -->
+        <circle cx="130" cy="150" r="6" class="s-warn"/>
+        <path d="M130 158V200" class="s-lead"/>
+        <text x="130" y="218" text-anchor="middle" class="s-warn" font-weight="600">Steering</text>
+        <text x="130" y="236" text-anchor="middle" class="s-ink">加上一个方向向量</text>
+        <text x="130" y="253" text-anchor="middle" class="s-muted">看行为怎么变</text>
+
+        <circle cx="325" cy="150" r="6" class="s-warn"/>
+        <path d="M325 158V200" class="s-lead"/>
+        <text x="325" y="218" text-anchor="middle" class="s-warn" font-weight="600">Activation patching</text>
+        <text x="325" y="236" text-anchor="middle" class="s-ink">换成另一次运行的激活</text>
+        <text x="325" y="253" text-anchor="middle" class="s-muted">看输出恢复多少</text>
+
+        <circle cx="515" cy="150" r="6" class="s-warn"/>
+        <path d="M515 158V200" class="s-lead"/>
+        <text x="515" y="218" text-anchor="middle" class="s-warn" font-weight="600">SAE / probe</text>
+        <text x="515" y="236" text-anchor="middle" class="s-ink">把向量拆成稀疏特征</text>
+        <text x="515" y="253" text-anchor="middle" class="s-muted">或读出某个属性</text>
+
+        <circle cx="635" cy="150" r="6" class="s-warn"/>
+        <path d="M635 158V200" class="s-lead"/>
+        <text x="635" y="218" text-anchor="middle" class="s-warn" font-weight="600">Logit lens</text>
+        <text x="635" y="236" text-anchor="middle" class="s-ink">提前解码成词表分布</text>
+        <text x="635" y="253" text-anchor="middle" class="s-muted">看预测何时成形</text>
+      </svg>
+    </div>
+    <figcaption>四类方法画在某个位置只是示意，实际上它们都可以作用在任意层、任意 token 位置的残差流上，也可以作用在单个 head 或 MLP 的输出上。</figcaption>
+  </figure>
+  <p>这个图景出自 Elhage 等人 2021 年的 <em>A Mathematical Framework for Transformer Circuits</em>。它带来一个关键推论：因为所有组件都线性地往同一条流上加东西，最终的 logit 可以拆成各个组件贡献之和。这让「某个 head 对答案贡献了多少」成了一个可以直接计算的量。</p>
+</section>
+
+<section id="history">
+  <h2>发展脉络</h2>
+  <ol class="timeline wide">
+    <li><span class="yr">2013–2019</span><p><b>归因与探针的年代。</b>Saliency map、Integrated Gradients 给输入打重要性分数；probing 和 BERTology 研究各层编码了哪些语言学信息。同期出现了重要的自我批评：<em>Sanity Checks for Saliency Maps</em> 发现有些归因图和模型参数几乎无关，<em>Attention is not Explanation</em> 质疑注意力权重能否当解释，Hewitt &amp; Liang 指出探针可能是自己学会了任务，而不是读出了表征。</p></li>
+    <li><span class="yr">2020</span><p><b>Circuits 纲领。</b>Olah 等人在视觉模型上提出三个主张：特征是基本单位，特征通过权重连成回路，相似的特征和回路会在不同模型里重复出现。「反编译神经网络」从此成为明确的研究目标。</p></li>
+    <li><span class="yr">2021</span><p><b>搬到 transformer。</b><em>A Mathematical Framework for Transformer Circuits</em> 给出残差流、QK/OV 回路等分析语言，并在一两层的小模型里完整解释了 induction 这类算法。</p></li>
+    <li><span class="yr">2022</span><p><b>方法成形的一年。</b>Induction heads 被联系到 in-context learning；IOI 论文在 GPT-2 small 里找到一个由 26 个 head 组成的回路；ROME 用 causal tracing 定位并编辑事实；<em>Toy Models of Superposition</em> 解释了为什么单个神经元难以理解；Nanda 等人把 grokking 的模运算网络彻底反编译成三角恒等式。</p></li>
+    <li><span class="yr">2023</span><p><b>稀疏自编码器登场。</b><em>Towards Monosemanticity</em> 和 Cunningham 等人用 SAE 把激活分解成大量可读的特征，给 superposition 提供了一个可操作的解法。同年 ACDC 开始自动化回路发现，activation steering 兴起。</p></li>
+    <li><span class="yr">2024</span><p><b>规模化。</b>SAE 被训练到生产级模型上（<em>Scaling Monosemanticity</em>、OpenAI 的 TopK SAE、DeepMind 的 Gemma Scope）；<em>Sparse Feature Circuits</em> 和 transcoders 开始把「特征」连成「回路」；Arditi 等人发现拒绝行为由单一方向介导。批评也在积累：feature absorption、重构误差、评估标准缺失。</p></li>
+    <li><span class="yr">2025</span><p><b>归因图与反思并行。</b>Anthropic 的 <em>Circuit Tracing</em> 和 <em>On the Biology of a Large Language Model</em> 用 cross-layer transcoder 画出单条提示词上的 attribution graph，展示了多跳推理、写诗时的提前规划等机制。另一边，多项工作发现 SAE 在下游任务上不如简单基线，DeepMind 团队公开表示下调 SAE 研究的优先级；<em>Open Problems in Mechanistic Interpretability</em> 系统梳理了领域的未解问题。</p></li>
+    <li><span class="yr">2026</span><p><b>重新审视基本假设。</b>有工作主张直接在神经元基上也能找到同样稀疏、同样忠实的回路，不一定需要 SAE；归因图的标注开始交给 LLM 自动完成；针对 SAE 的批判性综述和带词汇对照的复查研究陆续出现。这一年的文献我只检索到标题和摘要，没有细读，见文末说明。</p></li>
+  </ol>
+</section>
+
+<section id="threads">
+  <h2>六条研究主线</h2>
+  <p>下面每条主线都按同样的结构讲：它想回答什么问题、核心想法、代表工作、已知的问题。「已知的问题」往往就是论文选题的来源。</p>
+
+  <div class="thread wide">
+    <h3>一、回路分析（Circuits）</h3>
+    <p class="q">模型完成某个具体任务时，用了哪些组件，按什么算法协作？</p>
+    <p>做法是选一个定义清晰的行为，构造成对的提示词，然后逐步定位贡献最大的 head 和 MLP，再解释每个组件的功能。Induction head 是最经典的例子：看到「A B … A」时，一个 head 找到上一次 A 之后的 token，并把它复制为预测。IOI 回路则展示了更复杂的分工：识别重复的名字、抑制它、把剩下的名字搬到输出。</p>
+    <div class="pair">
+      <div><div class="label">代表工作</div><ul>
+        <li>Elhage 2021，Mathematical Framework</li>
+        <li>Olsson 2022，Induction Heads</li>
+        <li>Wang 2022，IOI</li>
+        <li>Nanda 2023，Grokking 的 progress measures</li>
+        <li>Conmy 2023，ACDC（自动回路发现）</li>
+      </ul></div>
+      <div><div class="label w">已知的问题</div><ul>
+        <li>回路是在窄分布上找到的，换个提示词模板常常就不成立</li>
+        <li>「回路」的完整性和忠实度没有统一的度量</li>
+        <li>大多数完整案例停留在小模型和玩具任务</li>
+        <li>人工分析成本高，自动方法找到的子图难以解释</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="thread wide">
+    <h3>二、因果干预方法</h3>
+    <p class="q">怎样证明某个组件真的导致了某个行为，而不只是相关？</p>
+    <p>核心技术是 activation patching：让模型在「干净」和「损坏」两个输入上各跑一次，把一次运行中某处的激活换到另一次运行里，看输出变化多少。围绕它发展出一整个家族：ablation（置零、均值、重采样）、path patching（只沿特定路径替换）、attribution patching（用梯度近似，一次反向传播估计所有位置）、causal scrubbing 和 causal abstraction（把「假说」形式化后做检验）。</p>
+    <div class="pair">
+      <div><div class="label">代表工作</div><ul>
+        <li>Meng 2022，ROME 与 causal tracing</li>
+        <li>Chan 2022，Causal Scrubbing</li>
+        <li>Geiger 2021/2023，Causal Abstraction 与 DAS</li>
+        <li>Zhang &amp; Nanda 2023，Patching 最佳实践</li>
+        <li>Heimersheim &amp; Nanda 2024，如何使用和解读 patching</li>
+        <li>Syed 2023、Hanna 2024，EAP 与 EAP-IG</li>
+      </ul></div>
+      <div><div class="label w">已知的问题</div><ul>
+        <li>结论对细节非常敏感：用哪种 ablation、哪个度量、哪种损坏方式，都会改变结论</li>
+        <li>Ablation 会把模型推到训练分布之外</li>
+        <li>子空间 patching 可能激活本来休眠的通路，制造假象（Makelov 2023）</li>
+        <li>定位到的位置不一定是编辑的最佳位置（Hase 2023）</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="thread wide">
+    <h3>三、Superposition 与稀疏自编码器</h3>
+    <p class="q">如果单个神经元没有清晰含义，那什么才是模型表征的基本单位？</p>
+    <p>观察：一个神经元经常对许多不相干的概念都有反应（polysemanticity）。<em>Toy Models of Superposition</em> 给出的解释是，模型要表示的特征比维度多，于是把它们叠放在近似正交的方向上，只要特征稀疏，互相干扰就可以容忍。SAE 是对应的解法：训练一个很宽的自编码器，要求用尽量少的激活单元重构原激活，学到的每个单元就是一个候选「特征」。</p>
+    <div class="pair">
+      <div><div class="label">代表工作</div><ul>
+        <li>Elhage 2022，Toy Models of Superposition</li>
+        <li>Bricken 2023，Towards Monosemanticity</li>
+        <li>Cunningham 2023，SAE 找到可解释特征</li>
+        <li>Templeton 2024，Scaling Monosemanticity</li>
+        <li>Gao 2024（TopK）、Rajamanoharan 2024（Gated、JumpReLU）</li>
+        <li>Lieberum 2024，Gemma Scope（开放权重）</li>
+      </ul></div>
+      <div><div class="label w">已知的问题</div><ul>
+        <li>重构不完美，剩下的误差里可能藏着重要计算</li>
+        <li>特征随字典大小分裂、被吸收（feature splitting / absorption），没有「正确」的粒度</li>
+        <li>在随机初始化的 transformer 上也能训出看似可解释的特征（Heap 2025）</li>
+        <li>在 probing 等下游任务上常常不如简单基线（Kantamneni 2025）</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="thread wide">
+    <h3>四、特征回路与 attribution graph</h3>
+    <p class="q">能不能把「特征」和「回路」合起来，用可读的单位画出模型的完整计算图？</p>
+    <p>前三条主线在这里汇合。用 SAE 特征代替神经元作为回路的节点，再用 transcoder（学习从 MLP 输入到输出的稀疏映射）代替 MLP 本身，这样特征之间的连接就近似线性、可以直接归因。Anthropic 2025 年的工作把这套方法做到了生产模型上：对一条提示词画出 attribution graph，再通过干预特征来验证图中的每一步。</p>
+    <div class="pair">
+      <div><div class="label">代表工作</div><ul>
+        <li>Marks 2024，Sparse Feature Circuits</li>
+        <li>Dunefsky 2024，Transcoders</li>
+        <li>Anthropic 2024，Crosscoders 与 model diffing</li>
+        <li>Anthropic 2025，Circuit Tracing / Biology of an LLM</li>
+        <li>Paulo 2025，skip transcoders</li>
+        <li>Arora 2026，神经元基上的回路</li>
+      </ul></div>
+      <div><div class="label w">已知的问题</div><ul>
+        <li>图解释的是替代模型，替代模型和原模型之间有误差项</li>
+        <li>每张图只针对一条提示词，难以得到一般性结论</li>
+        <li>注意力模式通常被冻结，「为什么注意这里」没有被解释</li>
+        <li>训练所需的算力让独立研究者难以复现，只能用公开的字典</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="thread wide">
+    <h3>五、线性表征、探针与 steering</h3>
+    <p class="q">高层概念是不是激活空间里的方向？能不能直接读它、改它？</p>
+    <p>线性表征假说认为，许多概念对应残差流里的一个方向。这带来两个互补的操作：读（训练线性探针，或直接取两类样本激活的均值差）和写（在前向传播时加上或抹掉这个方向）。它不要求理解完整机制，因此最容易迁移到大模型，也最接近实际应用：检测模型是否在说谎、关掉拒绝行为、监控人格特质。</p>
+    <div class="pair">
+      <div><div class="label">代表工作</div><ul>
+        <li>Li 2022、Nanda 2023，Othello-GPT 的世界模型</li>
+        <li>Turner 2023，Activation Addition</li>
+        <li>Zou 2023，Representation Engineering</li>
+        <li>Marks &amp; Tegmark 2023，Geometry of Truth</li>
+        <li>Park 2023，线性表征假说的形式化</li>
+        <li>Arditi 2024，拒绝行为由单一方向介导</li>
+      </ul></div>
+      <div><div class="label w">已知的问题</div><ul>
+        <li>能读出某个属性，不等于模型在使用它</li>
+        <li>并非所有特征都是线性的（Engels 2024 发现了环形的表征）</li>
+        <li>Steering 向量的效果不稳定，常常伴随能力下降</li>
+        <li>探针方向和因果起作用的方向经常不一致</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="thread wide">
+    <h3>六、自动化与评估</h3>
+    <p class="q">怎么知道一个解释是对的？怎么让解释的过程不依赖人工逐个查看？</p>
+    <p>这条主线最不显眼，但决定了其他主线的结论能不能被相信。一方面是自动化：用 LLM 给神经元和特征写描述，并用「描述能否预测激活」打分。另一方面是基准：SAEBench 给 SAE 设了多维度的评测，MIB 等基准比较不同的回路发现和特征定位方法，还有用已知答案的合成模型来检验方法能否找回真相的做法。</p>
+    <div class="pair">
+      <div><div class="label">代表工作</div><ul>
+        <li>Bills 2023，用语言模型解释神经元</li>
+        <li>Karvonen 2025，SAEBench</li>
+        <li>Mueller 2025，MIB 基准</li>
+        <li>Sharkey 2025，Open Problems</li>
+      </ul></div>
+      <div><div class="label w">已知的问题</div><ul>
+        <li>没有 ground truth：真实模型里「正确的解释」是什么本身不清楚</li>
+        <li>自动描述只是把问题交给另一个黑箱</li>
+        <li>可解释性分数高，不代表对下游任务有用</li>
+        <li>很多论文缺少朴素基线和对照，结论难以比较</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="debates">
+  <h2>仍在争论的事</h2>
+  <h3>SAE 找到的是模型的特征，还是数据的特征？</h3>
+  <p>支持者指出特征可以被干预并产生预期的行为变化。批评者指出：随机网络上也能得到类似特征，特征集合随超参数变化，且在实际任务上输给线性探针。现在比较常见的态度是把 SAE 当作生成假说的工具，结论仍要靠因果实验确认。</p>
+  <h3>解释的是原模型，还是一个替代品？</h3>
+  <p>SAE、transcoder、attribution graph 都是先建一个更可读的近似，再解释这个近似。近似误差有多大、误差里有什么，直接决定解释的可信度。忠实度和可读性之间的取舍，是这个领域目前最核心的方法论问题。</p>
+  <h3>小模型上的结论能推广吗？</h3>
+  <p>IOI 这样的回路是在 GPT-2 small 的一个模板任务上找到的。同一行为在更大的模型、更自然的输入上是否由同样的机制实现，证据并不多。反过来，大模型上的工作又很难做到同样的细致程度。</p>
+  <h3>可解释性到底有没有用？</h3>
+  <p>一个越来越常见的要求：解释方法应该在某个真实任务上击败不看内部的黑箱基线，否则它提供的理解可能只是错觉。这促成了一批以下游效用为标准的评测，也让「务实的可解释性」和「追求完整反编译」两种取向之间的分歧更明显。</p>
+  <p class="note"><strong>给读论文的提醒：</strong>这个领域的许多漂亮结论后来都被加上了限定条件。读每篇论文时都问三件事：对照组是什么，换一种 ablation 或度量结论还成立吗，一个简单得多的基线能不能做到同样的事。</p>
+</section>
+
+<section id="glossary">
+  <h2>术语速查</h2>
+  <div class="tablewrap wide">
+    <table>
+      <thead><tr><th>术语</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>Residual stream</td><td>贯穿各层的主干向量，每层的输出加到它上面。所有组件通过它通信。</td></tr>
+        <tr><td>QK / OV circuit</td><td>注意力头的两半：QK 决定从哪个位置读，OV 决定读到之后往残差流里写什么。</td></tr>
+        <tr><td>Direct logit attribution</td><td>把最终 logit 拆成各组件直接贡献之和，衡量每个 head 或 MLP 对答案的直接作用。</td></tr>
+        <tr><td>Logit lens</td><td>把中间层的残差流直接过 unembedding，看模型「此刻」会预测什么。Tuned lens 是加了一层校准的版本。</td></tr>
+        <tr><td>Activation patching</td><td>把一次运行中某处的激活换到另一次运行里，用输出变化衡量该处的因果作用。</td></tr>
+        <tr><td>Ablation</td><td>把某个组件的输出置零、换成均值或换成其他样本的值，看行为损失多少。</td></tr>
+        <tr><td>Polysemanticity</td><td>一个神经元对多个不相关的概念都有反应。</td></tr>
+        <tr><td>Superposition</td><td>模型用少于特征数的维度表示许多稀疏特征，方向之间近似正交但互有干扰。</td></tr>
+        <tr><td>SAE</td><td>Sparse autoencoder。把激活分解成一组稀疏激活的方向，每个方向是一个候选特征。</td></tr>
+        <tr><td>Transcoder</td><td>不重构自身，而是学习从 MLP 输入预测 MLP 输出的稀疏模型，用来替代 MLP 做归因。</td></tr>
+        <tr><td>Attribution graph</td><td>针对单条提示词，用特征作节点、归因强度作边画出的计算图。</td></tr>
+        <tr><td>Probe</td><td>在激活上训练的小分类器（通常是线性的），检验某种信息是否可被读出。</td></tr>
+        <tr><td>Steering vector</td><td>加到激活上以改变模型行为的方向向量，通常由两类样本的激活差得到。</td></tr>
+        <tr><td>Faithfulness</td><td>解释在多大程度上反映了模型实际的计算，而不是一个看起来合理的故事。</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="entry">
+  <h2>你可以从哪里切入</h2>
+  <p>对应你已经定下的一年计划，前三个月正好覆盖主线一、二、三的基础，3 月的前沿扫读对应主线四、五、六。在那之前先知道几件事：</p>
+  <ul>
+    <li><strong>基础设施是现成的。</strong>GPT-2 small、Pythia、Gemma-2 系列都有公开的 SAE 和 transcoder（Gemma Scope、SAELens、Neuronpedia），不需要自己训练字典就能做特征层面的研究。</li>
+    <li><strong>批判性评估最不吃算力。</strong>上面每条主线的「已知的问题」里，都有可以在小模型上严格检验的主张：某个方法对超参数有多敏感，某个结论换了提示词分布还成立吗，加上词汇对照之后效应还剩多少。</li>
+    <li><strong>复现本身就能产出发现。</strong>这个领域有不少结果在换模型或换度量后不再成立。认真做的「复现加扩展」是被认可的贡献。</li>
+    <li><strong>先别急着选题。</strong>在亲手做完 induction heads、IOI 和一个 SAE 之前，很难判断哪些问题是真问题。把读论文时的疑问记进 <code>research/ideas.md</code>，5 月再选。</li>
+  </ul>
+  <p>建议的第一篇论文仍然是 <em>A Mathematical Framework for Transformer Circuits</em>。读的时候带着上面那张残差流的图，把文中每个概念对到图上的位置。</p>
+</section>
+
+<section id="refs">
+  <h2>参考文献</h2>
+  <p class="note"><strong>关于准确性：</strong>2025 年及之前的文献和编号凭记忆整理，没有逐条对照原文，引用前请核对。标注「仅见摘要」的 2026 年条目来自一次网络检索，我没有读正文。</p>
+  <h3>基础与回路</h3>
+  <ul class="refs wide">
+    <li>Olah et al. 2020. <em>Zoom In: An Introduction to Circuits.</em> Distill.</li>
+    <li>Elhage et al. 2021. <a href="https://transformer-circuits.pub/2021/framework/index.html"><em>A Mathematical Framework for Transformer Circuits.</em></a></li>
+    <li>Olsson et al. 2022. <a href="https://arxiv.org/abs/2209.11895"><em>In-context Learning and Induction Heads.</em></a></li>
+    <li>Wang et al. 2022. <a href="https://arxiv.org/abs/2211.00593"><em>Interpretability in the Wild (IOI).</em></a></li>
+    <li>Nanda et al. 2023. <a href="https://arxiv.org/abs/2301.05217"><em>Progress Measures for Grokking via Mechanistic Interpretability.</em></a></li>
+    <li>Conmy et al. 2023. <a href="https://arxiv.org/abs/2304.14997"><em>Towards Automated Circuit Discovery.</em></a></li>
+    <li>Belrose et al. 2023. <a href="https://arxiv.org/abs/2303.08112"><em>Eliciting Latent Predictions with the Tuned Lens.</em></a></li>
+  </ul>
+  <h3>因果干预</h3>
+  <ul class="refs wide">
+    <li>Meng et al. 2022. <a href="https://arxiv.org/abs/2202.05262"><em>Locating and Editing Factual Associations in GPT.</em></a></li>
+    <li>Chan et al. 2022. <em>Causal Scrubbing.</em> Redwood Research.</li>
+    <li>Geiger et al. 2023. <a href="https://arxiv.org/abs/2303.02536"><em>Finding Alignments Between Interpretable Causal Variables and Distributed Neural Representations.</em></a></li>
+    <li>Zhang &amp; Nanda 2023. <a href="https://arxiv.org/abs/2309.16042"><em>Towards Best Practices of Activation Patching.</em></a></li>
+    <li>Heimersheim &amp; Nanda 2024. <a href="https://arxiv.org/abs/2404.15255"><em>How to Use and Interpret Activation Patching.</em></a></li>
+    <li>Makelov et al. 2023. <a href="https://arxiv.org/abs/2311.17030"><em>Is This the Subspace You Are Looking For?</em></a></li>
+    <li>Hase et al. 2023. <a href="https://arxiv.org/abs/2301.04213"><em>Does Localization Inform Editing?</em></a></li>
+  </ul>
+  <h3>Superposition 与 SAE</h3>
+  <ul class="refs wide">
+    <li>Elhage et al. 2022. <a href="https://arxiv.org/abs/2209.10652"><em>Toy Models of Superposition.</em></a></li>
+    <li>Bricken et al. 2023. <a href="https://transformer-circuits.pub/2023/monosemantic-features"><em>Towards Monosemanticity.</em></a></li>
+    <li>Cunningham et al. 2023. <a href="https://arxiv.org/abs/2309.08600"><em>Sparse Autoencoders Find Highly Interpretable Features.</em></a></li>
+    <li>Templeton et al. 2024. <a href="https://transformer-circuits.pub/2024/scaling-monosemanticity/"><em>Scaling Monosemanticity.</em></a></li>
+    <li>Gao et al. 2024. <a href="https://arxiv.org/abs/2406.04093"><em>Scaling and Evaluating Sparse Autoencoders.</em></a></li>
+    <li>Lieberum et al. 2024. <a href="https://arxiv.org/abs/2408.05147"><em>Gemma Scope.</em></a></li>
+    <li>Chanin et al. 2024. <a href="https://arxiv.org/abs/2409.14507"><em>A is for Absorption.</em></a></li>
+    <li>Heap et al. 2025. <a href="https://arxiv.org/abs/2501.17727"><em>Sparse Autoencoders Can Interpret Randomly Initialized Transformers.</em></a></li>
+    <li>Kantamneni et al. 2025. <a href="https://arxiv.org/abs/2502.16681"><em>Are Sparse Autoencoders Useful? A Case Study in Sparse Probing.</em></a></li>
+  </ul>
+  <h3>特征回路与 attribution graph</h3>
+  <ul class="refs wide">
+    <li>Marks et al. 2024. <a href="https://arxiv.org/abs/2403.19647"><em>Sparse Feature Circuits.</em></a></li>
+    <li>Dunefsky et al. 2024. <a href="https://arxiv.org/abs/2406.11944"><em>Transcoders Find Interpretable LLM Feature Circuits.</em></a></li>
+    <li>Anthropic 2025. <a href="https://transformer-circuits.pub/2025/attribution-graphs/methods.html"><em>Circuit Tracing</em></a> 与 <a href="https://transformer-circuits.pub/2025/attribution-graphs/biology.html"><em>On the Biology of a Large Language Model.</em></a></li>
+    <li>Paulo et al. 2025. <a href="https://arxiv.org/abs/2501.18823"><em>Transcoders Beat Sparse Autoencoders for Interpretability.</em></a></li>
+    <li>Arora et al. 2026. <a href="https://arxiv.org/abs/2601.22594"><em>Language Model Circuits Are Sparse in the Neuron Basis.</em></a>（仅见摘要）</li>
+    <li>2026. <a href="https://arxiv.org/abs/2608.02632"><em>LLMs Can Annotate Attribution Graphs.</em></a>（仅见摘要）</li>
+  </ul>
+  <h3>线性表征、探针与 steering</h3>
+  <ul class="refs wide">
+    <li>Hewitt &amp; Liang 2019. <a href="https://arxiv.org/abs/1909.03368"><em>Designing and Interpreting Probes with Control Tasks.</em></a></li>
+    <li>Li et al. 2022. <a href="https://arxiv.org/abs/2210.13382"><em>Emergent World Representations (Othello-GPT).</em></a></li>
+    <li>Turner et al. 2023. <a href="https://arxiv.org/abs/2308.10248"><em>Activation Addition.</em></a></li>
+    <li>Marks &amp; Tegmark 2023. <a href="https://arxiv.org/abs/2310.06824"><em>The Geometry of Truth.</em></a></li>
+    <li>Park et al. 2023. <a href="https://arxiv.org/abs/2311.03658"><em>The Linear Representation Hypothesis and the Geometry of LLMs.</em></a></li>
+    <li>Arditi et al. 2024. <a href="https://arxiv.org/abs/2406.11717"><em>Refusal in Language Models Is Mediated by a Single Direction.</em></a></li>
+    <li>Engels et al. 2024. <a href="https://arxiv.org/abs/2405.14860"><em>Not All Language Model Features Are Linear.</em></a></li>
+  </ul>
+  <h3>综述、评估与开放问题</h3>
+  <ul class="refs wide">
+    <li>Sharkey et al. 2025. <a href="https://arxiv.org/abs/2501.16496"><em>Open Problems in Mechanistic Interpretability.</em></a></li>
+    <li>Rai et al. 2024. <a href="https://arxiv.org/abs/2407.02646"><em>A Practical Review of Mechanistic Interpretability for Transformer-Based Language Models.</em></a></li>
+    <li>Karvonen et al. 2025. <a href="https://arxiv.org/abs/2503.09532"><em>SAEBench.</em></a></li>
+    <li>Bills et al. 2023. <em>Language Models Can Explain Neurons in Language Models.</em> OpenAI.</li>
+    <li>2026. <a href="https://arxiv.org/abs/2601.14004"><em>Locate, Steer, and Improve</em></a>：面向应用的机制可解释性综述，Findings of ACL 2026。（仅见摘要）</li>
+    <li>2026. <a href="https://arxiv.org/abs/2610.20139"><em>Sparse Autoencoders for Mechanistic Interpretability in NLP: A Critical Survey.</em></a>（仅见标题）</li>
+  </ul>
+</section>
+
+</main>
+
+<footer>为一年期可解释性研究项目准备 · 配套路线图见仓库 <code>research/README.md</code> · 整理于 2026-11-26</footer>
+</div>
